@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV. Cakra Birawa Tour & Transport — Invoice & Digital Verification</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Reliable QR Code Generator (Crisp Vector SVG & High-Contrast Canvas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              300: '#FCD34D',
+              400: '#FBBF24',
+              500: '#D4AF37',
+              600: '#B8860B',
+              700: '#92400E',
+            },
+            obsidian: {
+              800: '#161618',
+              900: '#0D0D0F',
+              950: '#070708',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0D0D0F;
+      color: #F3F4F6;
+    }
+
+    /* Gold metallic gradient text & accents */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #FDE68A 0%, #D4AF37 45%, #B8860B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-gradient-bg {
+      background: linear-gradient(135deg, #EAB308 0%, #D4AF37 50%, #B45309 100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #161618;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333338;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+
+    /* A4 Paper Container for Screen Preview */
+    .a4-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #111827;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    /* Responsive scaling wrapper for A4 preview on smaller viewports */
+    @media screen and (max-width: 1280px) {
+      .a4-scale-wrapper {
+        overflow-x: auto;
+        padding-bottom: 1.5rem;
+      }
+    }
+
+    /* Print Styles: ONLY print the A4 invoice cleanly */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #admin-view, #preview-pane-wrapper, .a4-scale-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        width: 100% !important;
+        background: transparent !important;
+      }
+      .a4-paper {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-black">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (Hidden in Direct Public QR Scan Mode & Print)      -->
+  <!-- ===================================================================== -->
+  <header id="app-navbar" class="no-print sticky top-0 z-40 bg-obsidian-950/95 backdrop-blur-md border-b border-zinc-800/80 px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div id="navbar-logo-slot" class="w-10 h-10 shrink-0"></div>
+        <div>
+          <h1 class="font-display font-extrabold text-sm sm:text-base tracking-wide gold-gradient-text uppercase leading-tight">
+            CV. Cakra Birawa Tour & Transport
+          </h1>
+          <p class="text-[11px] text-zinc-400">Sistem Invoice Resmi & Verifikasi Digital</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Quick Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="bg-obsidian-800 p-1 rounded-xl border border-zinc-800 flex items-center">
+          <button type="button" id="btn-mode-editor" onclick="switchAppMode('editor')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-gold-500 text-black shadow">
+            <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+            <span>Buat Invoice</span>
+          </button>
+          <button type="button" id="btn-mode-verify" onclick="switchAppMode('verify')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-zinc-300 hover:text-white">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-400"></i>
+            <span>Preview Hasil Scan QR</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleHistoryModal(true)"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 transition flex items-center gap-1.5">
+          <i data-lucide="history" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span>Riwayat (<span id="history-count">0</span>)</span>
+        </button>
+
+        <button type="button" onclick="saveCurrentInvoice()"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-gold-400 border border-gold-500/40 transition flex items-center gap-1.5">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Simpan</span>
+        </button>
+
+        <button type="button" onclick="triggerPrintPDF()"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold gold-gradient-bg text-black hover:opacity-95 transition shadow-lg shadow-gold-500/10 flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Cetak / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MODE A: ADMIN INVOICE GENERATOR (FORM + LIVE A4 PREVIEW)              -->
+  <!-- ===================================================================== -->
+  <main id="admin-view" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5">
+    
+    <!-- Mobile View Toggle (Form vs Live Paper) -->
+    <div class="no-print lg:hidden flex bg-obsidian-800 p-1 rounded-xl border border-zinc-800 mb-4">
+      <button type="button" id="mob-tab-form" onclick="switchMobilePane('form')"
+        class="flex-1 py-2 rounded-lg text-xs font-bold bg-gold-500 text-black transition">
+        1. Isi Data Invoice
+      </button>
+      <button type="button" id="mob-tab-preview" onclick="switchMobilePane('preview')"
+        class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-300 transition">
+        2. Lihat Hasil Kertas A4
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- LEFT PANE: FORM EDITOR (5 cols on lg) -->
+      <section id="editor-pane-wrapper" class="no-print lg:col-span-5 space-y-4">
+        
+        <!-- Quick Action Strip -->
+        <div class="bg-obsidian-800/90 border border-zinc-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="createNewInvoice()"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center gap-1.5 transition">
+            <i data-lucide="file-plus" class="w-3.5 h-3.5 text-gold-400"></i>
+            Invoice Baru
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyVerificationLink()"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center gap-1.5 transition"
+              title="Salin link verifikasi QR untuk dites atau dikirim">
+              <i data-lucide="link" class="w-3.5 h-3.5 text-gold-400"></i>
+              Salin Link QR
+            </button>
+            <button type="button" onclick="sendWhatsAppSummary()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 flex items-center gap-1.5 transition">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              Kirim WA
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 1: Informasi Dokumen & Status Verifikasi -->
+        <div class="bg-obsidian-800 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center gap-2">
+              <i data-lucide="hash" class="w-4 h-4"></i>
+              Nomor, Tanggal & Status Dokumen
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Nomor Invoice</label>
+              <input type="text" id="inp-inv-no" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white font-semibold outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Tanggal Invoice (DD-MM-YYYY)</label>
+              <input type="text" id="inp-inv-date" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Status Verifikasi (Badge QR)</label>
+              <select id="inp-status-preset" onchange="handleStatusPresetChange()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition">
+                <option value="INVOICE DP">INVOICE DP</option>
+                <option value="INVOICE PELUNASAN" selected>INVOICE PELUNASAN</option>
+                <option value="LUNAS / PAID">LUNAS / PAID</option>
+                <option value="QUOTATION / PENAWARAN">QUOTATION / PENAWARAN</option>
+                <option value="CUSTOM">Custom (Ketik Sendiri)...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Teks Badge Status</label>
+              <input type="text" id="inp-status-text" value="INVOICE PELUNASAN" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-gold-400 font-bold uppercase outline-none transition" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-xs text-zinc-300">
+              <input type="checkbox" id="inp-show-lunas-stamp" onchange="syncInvoice()"
+                class="rounded border-zinc-600 bg-obsidian-950 text-gold-500 focus:ring-gold-500" />
+              <span>Tampilkan Stempel Cap <strong>"LUNAS"</strong> di Invoice</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Card 2: Data Penyewa / Klien (INVOICE TO) -->
+        <div class="bg-obsidian-800 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="border-b border-zinc-800 pb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              Data Klien (Invoice To)
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Nama Klien / Instansi</label>
+              <input type="text" id="inp-client-name" placeholder="Contoh: Bpk. Ozi Ahmad" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Asal / Destination / Tujuan</label>
+              <input type="text" id="inp-client-dest" placeholder="Contoh: Indonesia / Bromo" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-400 mb-1">No. WhatsApp Klien (Opsional, untuk kirim ringkasan)</label>
+            <input type="text" id="inp-client-wa" placeholder="Contoh: 081234567890"
+              class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+          </div>
+        </div>
+
+        <!-- Card 3: Rincian Paket Tour / Sewa Armada -->
+        <div class="bg-obsidian-800 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center gap-2">
+              <i data-lucide="car" class="w-4 h-4"></i>
+              Rincian Layanan / Paket Tour
+            </h2>
+            <button type="button" onclick="addItemRow()"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gold-500 text-black hover:bg-gold-400 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Tambah Item
+            </button>
+          </div>
+
+          <div id="items-editor-list" class="space-y-3">
+            <!-- Dynamic item rows injected here -->
+          </div>
+        </div>
+
+        <!-- Card 4: Rincian Pembayaran, Biaya Tambahan, Diskon & DP -->
+        <div class="bg-obsidian-800 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="border-b border-zinc-800 pb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+              Kalkulasi Pembayaran & DP
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Biaya Tambahan (Rp) <span class="text-zinc-500">(Overtime/Tol/Dll)</span></label>
+              <input type="number" id="inp-extra-fee" min="0" step="1000" value="0" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Keterangan Biaya Tambahan</label>
+              <input type="text" id="inp-extra-label" value="Biaya Tambahan" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Diskon / Potongan (Rp)</label>
+              <input type="number" id="inp-discount" min="0" step="1000" value="0" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-white outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Sudah Dibayar / DP (Rp)</label>
+              <input type="number" id="inp-dp" min="0" step="1000" value="0" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-gold-500/60 focus:border-gold-500 rounded-xl px-3 py-2 text-sm text-gold-300 font-semibold outline-none transition" />
+            </div>
+          </div>
+
+          <!-- Tax Deduction Options (PPN 11% & PPh 23 2%) -->
+          <div class="bg-obsidian-950/90 border border-zinc-800 rounded-xl p-3 space-y-2">
+            <div class="text-[11px] font-bold text-zinc-300">Potongan / Pengurangan Pajak (Opsional)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-between gap-2 bg-obsidian-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 cursor-pointer hover:border-gold-500/50 transition">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="inp-tax-ppn" onchange="syncInvoice()"
+                    class="rounded border-zinc-600 bg-obsidian-950 text-gold-500 focus:ring-gold-500" />
+                  <span class="text-xs font-semibold text-zinc-200">Potongan PPN 11%</span>
+                </div>
+                <span id="lbl-tax-ppn-preview" class="text-[11px] text-zinc-400 font-mono">- Rp 0</span>
+              </label>
+
+              <label class="flex items-center justify-between gap-2 bg-obsidian-800/80 border border-zinc-700/80 rounded-lg px-3 py-2 cursor-pointer hover:border-gold-500/50 transition">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="inp-tax-pph23" onchange="syncInvoice()"
+                    class="rounded border-zinc-600 bg-obsidian-950 text-gold-500 focus:ring-gold-500" />
+                  <span class="text-xs font-semibold text-zinc-200">Potongan PPh 23 (2%)</span>
+                </div>
+                <span id="lbl-tax-pph23-preview" class="text-[11px] text-zinc-400 font-mono">- Rp 0</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Quick DP Percentage Helper -->
+          <div class="flex items-center gap-2 pt-1 flex-wrap">
+            <span class="text-[11px] text-zinc-400">Isi cepat DP:</span>
+            <button type="button" onclick="setQuickDP(0)" class="px-2 py-1 text-[11px] rounded-md bg-zinc-900 hover:bg-zinc-700 text-zinc-300 border border-zinc-700">0% (Belum DP)</button>
+            <button type="button" onclick="setQuickDP(0.3)" class="px-2 py-1 text-[11px] rounded-md bg-zinc-900 hover:bg-zinc-700 text-zinc-300 border border-zinc-700">DP 30%</button>
+            <button type="button" onclick="setQuickDP(0.5)" class="px-2 py-1 text-[11px] rounded-md bg-zinc-900 hover:bg-zinc-700 text-zinc-300 border border-zinc-700">DP 50%</button>
+            <button type="button" onclick="setQuickDP(1)" class="px-2 py-1 text-[11px] rounded-md bg-zinc-900 hover:bg-zinc-700 text-gold-400 border border-gold-500/40">100% (Lunas)</button>
+          </div>
+        </div>
+
+        <!-- Card 5: Catatan, Rekening & Profil Perusahaan (Collapsible) -->
+        <details class="bg-obsidian-800 border border-zinc-800 rounded-2xl p-4 sm:p-5 group">
+          <summary class="text-xs font-bold uppercase tracking-wider text-gold-400 flex items-center justify-between cursor-pointer list-none">
+            <span class="flex items-center gap-2">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+              Catatan, Rekening Bank & Identitas CV
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 group-open:rotate-180 transition-transform"></i>
+          </summary>
+
+          <div class="mt-4 space-y-4 pt-3 border-t border-zinc-800">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Notes / Catatan (Pisahkan per baris)</label>
+              <textarea id="inp-notes" rows="3" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-xs text-white outline-none transition">Sisa pelunasan bisa dibayarkan pada waktu penjemputan
+Cancel sepihak H-7 DP tidak dapat dikembalikan</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Instruksi Rekening Pembayaran</label>
+              <textarea id="inp-banks" rows="6" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 focus:border-gold-500 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none transition">Bank BRI : 117501018927507
+MANDIRI : 1440021888638
+Bank BNI : 1956546557
+Bank BCA : 0115039518
+Bank Jatim : 0047885833
+A/N: Dodik Sulistiono</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-400 mb-1">Nama Perusahaan</label>
+                <input type="text" id="inp-comp-name" value="CV. CAKRA BIRAWA TOUR & TRANSPORT" oninput="syncInvoice()"
+                  class="w-full bg-obsidian-950 border border-zinc-700/90 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-400 mb-1">Penanda Tangan</label>
+                <input type="text" id="inp-signatory" value="Dodik Sulistiono" oninput="syncInvoice()"
+                  class="w-full bg-obsidian-950 border border-zinc-700/90 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Alamat Kantor</label>
+              <input type="text" id="inp-comp-address" value="Jl. Mentimun, Bumiayu No. 8, Kota Malang, Jawa Timur, Indonesia" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-zinc-700/90 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-400 mb-1">Telepon / WhatsApp</label>
+                <input type="text" id="inp-comp-phone" value="081944846688 / 081944847799" oninput="syncInvoice()"
+                  class="w-full bg-obsidian-950 border border-zinc-700/90 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-zinc-400 mb-1">Email & Website</label>
+                <input type="text" id="inp-comp-email" value="cakrabirawa558@gmail.com | www.cakrabirawatour.com" oninput="syncInvoice()"
+                  class="w-full bg-obsidian-950 border border-zinc-700/90 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-gold-400 mb-1">URL Website Verifikasi QR (Alamat Web Anda Sendiri)</label>
+              <input type="url" id="inp-verify-base-url" placeholder="Contoh: https://cakra-invoice.netlify.app" oninput="syncInvoice()"
+                class="w-full bg-obsidian-950 border border-gold-500/50 focus:border-gold-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <p class="text-[10px] text-zinc-500 mt-1">Otomatis terisi alamat web saat file ini di-onlinekan (misal di Netlify/Vercel/cPanel), atau ketik manual link web Anda.</p>
+            </div>
+
+            <!-- Tanda Tangan Digital & Stempel Resmi Upload Controls -->
+            <div class="pt-3 border-t border-zinc-800 space-y-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-gold-400 flex items-center gap-1.5">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                Logo Perusahaan, Tanda Tangan & Stempel
+              </div>
+
+              <!-- 0. Logo Perusahaan Upload & Reset -->
+              <div class="bg-obsidian-950/90 border border-zinc-800 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-zinc-200">Ganti Logo Perusahaan</span>
+                  <button type="button" onclick="resetLogoToDefault()" class="text-[11px] text-gold-400 hover:underline">
+                    Pakai Logo Bawaan
+                  </button>
+                </div>
+                <div>
+                  <input type="file" id="inp-logo-upload" accept="image/*" onchange="handleAssetUpload(event, 'logo')"
+                    class="w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-zinc-800 file:text-gold-400 hover:file:bg-zinc-700" />
+                  <p class="text-[10px] text-zinc-500 mt-1">Upload file gambar logo resmi (PNG/JPG). Tersimpan otomatis di browser ini.</p>
+                </div>
+              </div>
+
+              <!-- 1. Tanda Tangan Upload & Adjustment -->
+              <div class="bg-obsidian-950/90 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-zinc-200">
+                    <input type="checkbox" id="inp-show-sig" checked onchange="updateSigAndStampStyles()"
+                      class="rounded border-zinc-600 bg-obsidian-950 text-gold-500 focus:ring-gold-500" />
+                    <span>Tampilkan Tanda Tangan</span>
+                  </label>
+                  <button type="button" onclick="clearSignatureImage()" class="text-[11px] text-red-400 hover:underline">
+                    Hapus TTD
+                  </button>
+                </div>
+
+                <div>
+                  <input type="file" id="inp-sig-upload" accept="image/*" onchange="handleAssetUpload(event, 'sig')"
+                    class="w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-zinc-800 file:text-gold-400 hover:file:bg-zinc-700" />
+                  <p class="text-[10px] text-zinc-500 mt-1">Gunakan gambar PNG transparan atau latar putih bersih (otomatis menyatu dengan kertas).</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Ukuran (<span id="lbl-sig-scale">100</span>%)</label>
+                    <input type="range" id="inp-sig-scale" min="50" max="180" value="100" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Posisi X (<span id="lbl-sig-x">0</span>px)</label>
+                    <input type="range" id="inp-sig-x" min="-45" max="45" value="0" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Posisi Y (<span id="lbl-sig-y">0</span>px)</label>
+                    <input type="range" id="inp-sig-y" min="-35" max="35" value="0" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Stempel Perusahaan Upload & Adjustment -->
+              <div class="bg-obsidian-950/90 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-zinc-200">
+                    <input type="checkbox" id="inp-show-stamp" checked onchange="updateSigAndStampStyles()"
+                      class="rounded border-zinc-600 bg-obsidian-950 text-gold-500 focus:ring-gold-500" />
+                    <span>Tampilkan Stempel CV</span>
+                  </label>
+                  <button type="button" onclick="resetStampToDefault()" class="text-[11px] text-gold-400 hover:underline">
+                    Pakai Stempel Bawaan
+                  </button>
+                </div>
+
+                <div>
+                  <input type="file" id="inp-stamp-upload" accept="image/*" onchange="handleAssetUpload(event, 'stamp')"
+                    class="w-full text-[11px] text-zinc-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-zinc-800 file:text-gold-400 hover:file:bg-zinc-700" />
+                  <p class="text-[10px] text-zinc-500 mt-1">Upload scan stempel perusahaan (PNG/JPG) atau gunakan stempel digital bawaan.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Ukuran (<span id="lbl-stamp-scale">100</span>%)</label>
+                    <input type="range" id="inp-stamp-scale" min="50" max="170" value="100" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Transparansi (<span id="lbl-stamp-opacity">85</span>%)</label>
+                    <input type="range" id="inp-stamp-opacity" min="25" max="100" value="85" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Posisi X (<span id="lbl-stamp-x">-22</span>px)</label>
+                    <input type="range" id="inp-stamp-x" min="-65" max="55" value="-22" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-zinc-400">Posisi Y (<span id="lbl-stamp-y">-4</span>px)</label>
+                    <input type="range" id="inp-stamp-y" min="-40" max="40" value="-4" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                  <div class="col-span-2">
+                    <label class="block text-[10px] text-zinc-400">Rotasi Stempel (<span id="lbl-stamp-rot">-8</span>°)</label>
+                    <input type="range" id="inp-stamp-rot" min="-45" max="45" value="-8" oninput="updateSigAndStampStyles()"
+                      class="w-full accent-amber-400 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+      </section>
+
+      <!-- RIGHT PANE: LIVE A4 INVOICE PREVIEW (7 cols on lg) -->
+      <section id="preview-pane-wrapper" class="lg:col-span-7 flex flex-col items-center">
+        <div class="no-print w-full max-w-[210mm] flex items-center justify-between mb-2.5 px-1">
+          <span class="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Preview Kertas A4 (Siap Cetak / PDF)
+          </span>
+          <span class="text-[11px] text-zinc-500">Ukuran Standar A4 (210 × 297 mm)</span>
+        </div>
+
+        <div class="a4-scale-wrapper w-full flex justify-center">
+          <!-- THE A4 PAPER SHEET -->
+          <div id="invoice-a4-sheet" class="a4-paper flex flex-col justify-between p-[14mm] sm:p-[16mm] text-zinc-900">
+            
+            <!-- Top Gold Accent Bar -->
+            <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-black via-[#D4AF37] to-black"></div>
+
+            <!-- TOP SECTION: Header, Metadata, Client & Table -->
+            <div>
+              <!-- Header Row: Logo + Company Name vs INVOICE Title & Meta -->
+              <div class="flex justify-between items-start gap-6 pb-6 border-b-2 border-zinc-900">
+                <!-- Left: Logo & Brand -->
+                <div class="flex items-center gap-4">
+                  <div id="inv-logo-container" class="w-24 h-24 shrink-0 flex items-center justify-center"></div>
+                  <div>
+                    <div id="out-comp-name" class="font-display font-extrabold text-base tracking-tight text-zinc-950 uppercase leading-snug">
+                      CV. CAKRA BIRAWA TOUR & TRANSPORT
+                    </div>
+                    <p id="out-comp-address" class="text-[11px] text-zinc-600 mt-1 max-w-[250px] leading-relaxed">
+                      Jl. Mentimun, Bumiayu No. 8, Kota Malang, Jawa Timur, Indonesia
+                    </p>
+                    <p class="text-[11px] text-zinc-700 font-medium mt-1">
+                      Telp/WA: <span id="out-comp-phone">081944846688 / 081944847799</span>
+                    </p>
+                    <p id="out-comp-email" class="text-[10.5px] text-zinc-500">
+                      cakrabirawa558@gmail.com | www.cakrabirawatour.com
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Right: INVOICE Title & Metadata Table -->
+                <div class="text-right shrink-0">
+                  <h1 class="font-display font-black text-4xl tracking-wider text-zinc-950 uppercase">INVOICE</h1>
+                  <div class="mt-2 inline-block bg-zinc-950 text-[#D4AF37] text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full" id="out-status-pill">
+                    INVOICE PELUNASAN
+                  </div>
+
+                  <table class="mt-3 ml-auto text-xs text-left border-collapse">
+                    <tr>
+                      <td class="text-zinc-500 font-medium pr-2 py-0.5">Invoice No</td>
+                      <td class="text-zinc-500 pr-2">:</td>
+                      <td id="out-inv-no" class="font-bold text-zinc-950 text-right">#CAKRA/2026/285</td>
+                    </tr>
+                    <tr>
+                      <td class="text-zinc-500 font-medium pr-2 py-0.5">Invoice Date</td>
+                      <td class="text-zinc-500 pr-2">:</td>
+                      <td id="out-inv-date" class="font-semibold text-zinc-900 text-right">11-12-2026</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+
+              <!-- INVOICE TO Section -->
+              <div class="py-5 flex justify-between items-end">
+                <div>
+                  <div class="text-[10px] font-extrabold tracking-widest text-[#B8860B] uppercase mb-1">INVOICE TO :</div>
+                  <div id="out-client-name" class="text-lg font-extrabold text-zinc-950 leading-tight">Bpk. Ozi Ahmad</div>
+                  <div id="out-client-dest" class="text-xs font-medium text-zinc-600 mt-0.5">Indonesia</div>
+                </div>
+                <div class="text-right text-[11px] text-zinc-500">
+                  <div>Mata Uang: <strong class="text-zinc-800">IDR (Rupiah)</strong></div>
+                </div>
+              </div>
+
+              <!-- ITEMS TABLE -->
+              <div class="mt-1">
+                <table class="w-full border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-zinc-950 text-[#FDE68A] uppercase text-[11px] tracking-wider">
+                      <th class="py-2.5 px-3 text-center w-10 rounded-tl-lg font-bold">#</th>
+                      <th class="py-2.5 px-3 text-left font-bold">DESCRIPTION</th>
+                      <th class="py-2.5 px-3 text-center w-16 font-bold">QTY</th>
+                      <th class="py-2.5 px-3 text-right w-32 font-bold">PRICE</th>
+                      <th class="py-2.5 px-3 text-right w-36 rounded-tr-lg font-bold">AMOUNT</th>
+                    </tr>
+                  </thead>
+                  <tbody id="out-items-tbody" class="divide-y divide-zinc-200 border-b-2 border-zinc-900">
+                    <!-- Dynamic rows rendered here -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- MIDDLE SPLIT: Payment Instructions & Notes (Left) vs Totals Summary (Right) -->
+              <div class="mt-6 grid grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column (7 cols): Payment Instructions + Notes -->
+                <div class="col-span-7 space-y-4">
+                  <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5">
+                    <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-zinc-900 border-b border-zinc-200 pb-1.5 mb-2 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-[#D4AF37]"></span>
+                      PAYMENT INSTRUCTIONS :
+                    </div>
+                    <div id="out-banks-list" class="text-[11px] text-zinc-800 space-y-0.5 font-medium leading-relaxed">
+                      <!-- Bank lines rendered here -->
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-zinc-900 mb-1">
+                      NOTES / CATATAN :
+                    </div>
+                    <ul id="out-notes-list" class="text-[11px] text-zinc-600 list-disc pl-4 space-y-0.5 leading-relaxed">
+                      <!-- Notes rendered here -->
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Right Column (5 cols): Financial Summary & Optional LUNAS Stamp -->
+                <div class="col-span-5 relative">
+                  <!-- Optional LUNAS Stamp -->
+                  <div id="out-lunas-stamp" class="hidden pointer-events-none absolute -top-3 right-2 rotate-[-12deg] border-[3px] border-emerald-600/80 text-emerald-700/85 font-display font-black text-xl tracking-widest px-3 py-1 rounded-lg uppercase">
+                    LUNAS
+                  </div>
+
+                  <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3.5 space-y-2 text-xs">
+                    <div class="flex justify-between items-center text-zinc-600">
+                      <span>Total Harga</span>
+                      <span id="out-subtotal" class="font-semibold text-zinc-900">Rp 1.350.000</span>
+                    </div>
+
+                    <div id="row-out-extra" class="hidden flex justify-between items-center text-zinc-600">
+                      <span id="out-extra-label">Biaya Tambahan</span>
+                      <span id="out-extra-amount" class="font-semibold text-zinc-900">Rp 0</span>
+                    </div>
+
+                    <div id="row-out-discount" class="hidden flex justify-between items-center text-emerald-700">
+                      <span>Diskon</span>
+                      <span id="out-discount-amount" class="font-semibold">- Rp 0</span>
+                    </div>
+
+                    <div id="row-out-ppn" class="hidden flex justify-between items-center text-amber-800">
+                      <span>Potongan PPN (11%)</span>
+                      <span id="out-ppn-amount" class="font-semibold">- Rp 0</span>
+                    </div>
+
+                    <div id="row-out-pph23" class="hidden flex justify-between items-center text-amber-800">
+                      <span>Potongan PPh 23 (2%)</span>
+                      <span id="out-pph23-amount" class="font-semibold">- Rp 0</span>
+                    </div>
+
+                    <div class="border-t border-zinc-300 pt-2 flex justify-between items-center font-bold text-zinc-950 text-[13px]">
+                      <span>TOTAL NETTO</span>
+                      <span id="out-netto">Rp 1.350.000</span>
+                    </div>
+
+                    <div class="flex justify-between items-center text-red-600 font-medium">
+                      <span>Sudah Dibayar (DP)</span>
+                      <span id="out-dp">- Rp 675.000</span>
+                    </div>
+
+                    <div class="bg-zinc-950 text-white rounded-lg p-2.5 mt-2 flex justify-between items-center">
+                      <span class="text-[11px] font-bold tracking-wide text-[#FDE68A]">SISA PELUNASAN</span>
+                      <span id="out-balance" class="font-display font-extrabold text-sm text-[#D4AF37]">Rp 675.000</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- BOTTOM SECTION: QR Verification, Signature & Official Footer -->
+            <div class="pt-6 mt-6 border-t border-zinc-200">
+              <div class="flex justify-between items-end gap-4">
+                
+                <!-- QR Code Verification Box -->
+                <div class="flex items-center gap-3.5 bg-zinc-50 border border-zinc-200 rounded-xl p-3 pr-4">
+                  <div class="flex flex-col items-center gap-1 shrink-0">
+                    <div id="invoice-qrcode" onclick="openQrZoomModal()" title="Klik untuk memperbesar QR Code"
+                      class="cursor-pointer bg-white p-2 rounded-lg border border-zinc-300 shadow-xs w-[112px] h-[112px] flex items-center justify-center"></div>
+                    <button type="button" onclick="openQrZoomModal()" class="no-print text-[9.5px] font-semibold text-zinc-500 hover:text-zinc-900 underline">
+                      Perbesar QR
+                    </button>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-extrabold tracking-wider text-zinc-950 uppercase">
+                      SCAN TO VERIFY ORIGINAL INVOICE
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-0.5 leading-snug max-w-[190px]">
+                      Pindai kode QR ini untuk melihat detail keaslian invoice resmi CV. Cakra Birawa Tour & Transport.
+                    </p>
+                    <div class="text-[10px] font-bold text-[#B8860B] mt-1">
+                      CV. Cakra Birawa Tour & Transport
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Signatory Box with Overlapping Signature & Official Stamp -->
+                <div class="text-center min-w-[190px] relative">
+                  <div class="text-[11px] text-zinc-500">Hormat Kami,</div>
+                  
+                  <!-- Signature & Company Stamp Overlay Area -->
+                  <div class="relative h-20 w-full flex items-center justify-center my-0.5 select-none">
+                    <!-- Company Stamp Layer (mix-blend-multiply makes white background transparent on paper) -->
+                    <div id="out-stamp-wrapper" class="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-75" style="mix-blend-mode: multiply;">
+                      <div id="out-stamp-content" class="w-24 h-24 flex items-center justify-center"></div>
+                    </div>
+
+                    <!-- Signature Layer (mix-blend-multiply removes white paper background from scanned signatures) -->
+                    <div id="out-sig-wrapper" class="pointer-events-none relative z-10 flex items-center justify-center transition-transform duration-75" style="mix-blend-mode: multiply;">
+                      <img id="out-sig-img" src="" alt="Tanda Tangan" class="hidden max-h-16 max-w-[155px] object-contain" />
+                    </div>
+                  </div>
+
+                  <div id="out-signatory" class="relative z-20 font-bold text-xs text-zinc-950 border-b border-zinc-800 pb-1 px-2">
+                    Dodik Sulistiono
+                  </div>
+                  <div class="text-[10px] text-zinc-500 mt-1">CV. Cakra Birawa Tour & Transport</div>
+                </div>
+              </div>
+
+              <!-- Bottom Social & Brand Strip -->
+              <div class="mt-4 pt-2.5 border-t border-zinc-200 flex flex-wrap justify-between items-center text-[10px] text-zinc-500 gap-2">
+                <div class="font-semibold text-zinc-700">
+                  CV. Cakra Birawa Tour & Transport | IG: @cakrabirawatour | FB: Cakra Birawa Tour & Transport
+                </div>
+                <div>
+                  Malang, Jawa Timur — Indonesia
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODE B: DIGITAL VERIFICATION PAGE ("INVOICE VALID" QR SCAN RESULT)    -->
+  <!-- ===================================================================== -->
+  <section id="verification-view" class="hidden flex-1 flex flex-col items-center justify-center px-4 py-8 bg-zinc-100 text-zinc-900">
+    
+    <!-- Helper Banner when previewed from Admin Mode -->
+    <div id="verify-admin-banner" class="no-print mb-5 max-w-md w-full bg-zinc-900 text-zinc-200 border border-zinc-700 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-lg">
+      <div class="text-xs">
+        <span class="text-gold-400 font-bold block">Mode Simulasi Hasil Scan QR</span>
+        <span class="text-zinc-400 text-[11px]">Tampilan ini muncul saat QR pada invoice dipindai.</span>
+      </div>
+      <button type="button" onclick="switchAppMode('editor')"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-black shrink-0 hover:bg-gold-400 transition">
+        Kembali
+      </button>
+    </div>
+
+    <!-- MAIN VERIFICATION CARD (Matches Reference Screenshot) -->
+    <div class="w-full max-w-[400px] bg-white rounded-[28px] shadow-2xl overflow-hidden border border-zinc-200/90">
+      
+      <!-- Top Black Header with Gold Checkmark -->
+      <div class="bg-[#0B0B0C] pt-10 pb-8 px-6 text-center relative border-b-4 border-[#D4AF37]">
+        <!-- Gold Circle Checkmark -->
+        <div class="w-16 h-16 rounded-full bg-[#E5A922] mx-auto flex items-center justify-center shadow-[0_0_30px_rgba(229,169,34,0.45)] mb-4">
+          <svg class="w-8 h-8 text-black" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <h2 class="font-display font-extrabold text-2xl tracking-[0.14em] text-white uppercase">
+          INVOICE VALID
+        </h2>
+        <p class="text-xs text-zinc-400 mt-1 font-medium">
+          Official Digital Verification System
+        </p>
+      </div>
+
+      <!-- White Body Content -->
+      <div class="p-6 space-y-4">
+        
+        <!-- Row 1: No Invoice & Tanggal -->
+        <div class="grid grid-cols-2 gap-3 pb-3.5 border-b border-zinc-100">
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">NO INVOICE</div>
+            <div id="ver-inv-no" class="font-display font-extrabold text-sm text-zinc-900 mt-0.5 break-all">
+              CAKRA/2026/285
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">TANGGAL</div>
+            <div id="ver-inv-date" class="font-display font-bold text-sm text-zinc-900 mt-0.5">
+              11 Dec 2026
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Customer Name -->
+        <div class="pb-3.5 border-b border-zinc-100">
+          <div class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">CUSTOMER NAME</div>
+          <div id="ver-client-name" class="font-display font-extrabold text-base text-zinc-900 mt-0.5">
+            Bpk. Ozi Ahmad
+          </div>
+        </div>
+
+        <!-- Row 3: Destination / Tujuan -->
+        <div class="pb-1">
+          <div class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">DESTINATION / TUJUAN</div>
+          <div id="ver-client-dest" class="font-display font-bold text-sm text-zinc-900 mt-0.5">
+            Indonesia
+          </div>
+        </div>
+
+        <!-- Row 4: Financial Summary Gray Box -->
+        <div class="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-4 space-y-2.5">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-zinc-500 uppercase tracking-wide text-[11px]">TOTAL TAGIHAN (NETTO)</span>
+            <span id="ver-netto" class="font-bold text-zinc-900 text-sm">Rp 1.350.000</span>
+          </div>
+
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-red-500 uppercase tracking-wide text-[11px]">UANG MUKA (DP)</span>
+            <span id="ver-dp" class="font-semibold text-red-500 text-sm">- Rp 675.000</span>
+          </div>
+
+          <div class="border-t border-dashed border-zinc-300 pt-2.5 flex justify-between items-center">
+            <span class="font-extrabold text-zinc-900 uppercase tracking-wide text-xs">SISA TAGIHAN</span>
+            <span id="ver-balance" class="font-display font-extrabold text-base text-[#D99B16]">Rp 675.000</span>
+          </div>
+        </div>
+
+        <!-- Row 5: Verification Status Dashed Box -->
+        <div class="border-2 border-dashed border-zinc-200 rounded-2xl p-4 text-center bg-zinc-50/50">
+          <div class="text-[10px] font-bold tracking-widest text-zinc-400 uppercase mb-2">
+            VERIFICATION STATUS
+          </div>
+          <div class="inline-block bg-[#0B0B0C] text-[#FBBF24] font-display font-extrabold text-xs tracking-wider uppercase px-6 py-2.5 rounded-full shadow">
+            <span id="ver-status-badge">INVOICE PELUNASAN</span>
+          </div>
+        </div>
+
+        <!-- Footer Copyright -->
+        <div class="pt-2 text-center space-y-0.5">
+          <p class="text-[11px] font-semibold text-zinc-500">
+            © 2026 CV. Cakra Birawa Tour & Transport
+          </p>
+          <p class="text-[10.5px] text-zinc-400">
+            Dokumen ini dinyatakan asli dan terdaftar resmi.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Domain Pill (Matching mobile browser bar aesthetic) -->
+    <div id="ver-domain-pill" class="mt-5 bg-white border border-zinc-200 shadow-sm rounded-full px-6 py-2 text-xs font-bold text-zinc-700 tracking-wide">
+      verifikasi-invoice.cakrabirawatour.com
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SAVED HISTORY MODAL                                                   -->
+  <!-- ===================================================================== -->
+  <div id="history-modal" class="no-print hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-800 border border-zinc-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-zinc-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="folder-open" class="w-5 h-5 text-gold-400"></i>
+          <h3 class="font-display font-bold text-base text-white">Riwayat Invoice Tersimpan</h3>
+        </div>
+        <button type="button" onclick="toggleHistoryModal(false)" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-zinc-800">
+        <input type="text" id="history-search" oninput="renderHistoryList()" placeholder="Cari nomor invoice atau nama klien..."
+          class="w-full bg-obsidian-950 border border-zinc-700 focus:border-gold-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+      </div>
+
+      <div id="history-list-container" class="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <!-- History cards rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- QR ZOOM MODAL (FOR EASY SCREEN SCANNING)                              -->
+  <!-- ===================================================================== -->
+  <div id="qr-zoom-modal" onclick="if(event.target===this) closeQrZoomModal()" class="no-print hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-zinc-900 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-[#D4AF37] space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-900">QR Verifikasi Invoice</span>
+        <button type="button" onclick="closeQrZoomModal()" class="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="qr-zoom-target" class="bg-white p-4 rounded-2xl border border-zinc-200 mx-auto w-[240px] h-[240px] flex items-center justify-center"></div>
+      <pre id="qr-zoom-preview-text" class="text-left text-[11px] bg-zinc-100 border border-zinc-200 rounded-xl p-3 text-zinc-800 whitespace-pre-wrap font-mono leading-relaxed"></pre>
+      <p class="text-[11px] text-zinc-500">Arahkan kamera HP atau Google Lens ke kotak QR di atas.</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (JAVASCRIPT)                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STORAGE KEYS & GLOBAL STATE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY_HISTORY = 'cakra_birawa_invoice_history_v1';
+    const STORAGE_KEY_ASSETS = 'cakra_birawa_brand_assets_v1';
+
+    let items = [
+      {
+        id: 1,
+        description: '',
+        qty: 1,
+        price: 0
+      }
+    ];
+
+    let brandAssets = {
+      customLogo: '',
+      customSig: '',
+      customStamp: '',
+      showSig: true,
+      sigScale: 100,
+      sigX: 0,
+      sigY: 0,
+      showStamp: true,
+      stampScale: 100,
+      stampOpacity: 85,
+      stampX: -22,
+      stampY: -4,
+      stampRot: -8
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. DEFAULT BRAND SVG ASSETS (EMBLEM LOGO & DIGITAL STAMP)
+    // -----------------------------------------------------------------------
+    function getDefaultLogoSVG() {
+      return `
+        <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="50%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#92400E"/>
+            </linearGradient>
+          </defs>
+          <circle cx="120" cy="120" r="110" fill="#09090B" stroke="url(#goldGrad)" stroke-width="6"/>
+          <circle cx="120" cy="120" r="98" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <!-- Car Silhouette -->
+          <path d="M58 92 C72 66, 92 60, 120 60 C148 60, 168 66, 182 92 L192 98 C196 101, 198 106, 198 112 L42 112 C42 106, 44 101, 48 98 Z" fill="url(#goldGrad)"/>
+          <path d="M74 88 C84 72, 98 68, 120 68 C142 68, 156 72, 166 88 Z" fill="#09090B"/>
+          <circle cx="66" cy="102" r="6" fill="#09090B"/>
+          <circle cx="174" cy="102" r="6" fill="#09090B"/>
+          <!-- Center Banner -->
+          <rect x="12" y="106" width="216" height="36" rx="6" fill="#09090B" stroke="url(#goldGrad)" stroke-width="3.5"/>
+          <text x="120" y="130" text-anchor="middle" fill="url(#goldGrad)" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="18.5" letter-spacing="1.2">CV. CAKRA BIRAWA</text>
+          <!-- Bottom Text -->
+          <text x="120" y="170" text-anchor="middle" fill="url(#goldGrad)" font-family="Inter, sans-serif" font-weight="800" font-size="15" letter-spacing="4">TRANSPORT</text>
+          <text x="120" y="192" text-anchor="middle" fill="#D4AF37" font-family="Inter, sans-serif" font-weight="600" font-size="9" letter-spacing="2">TOUR &amp; TRAVEL</text>
+        </svg>
+      `;
+    }
+
+    function getDefaultStampSVG() {
+      return `
+        <svg viewBox="0 0 180 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="90" cy="90" r="82" fill="none" stroke="#1E3A8A" stroke-width="4"/>
+          <circle cx="90" cy="90" r="74" fill="none" stroke="#1E3A8A" stroke-width="1.5"/>
+          <rect x="14" y="72" width="152" height="36" rx="4" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.5"/>
+          <text x="90" y="45" text-anchor="middle" fill="#1E3A8A" font-family="Inter, sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">TOUR &amp; TRANSPORT</text>
+          <text x="90" y="95" text-anchor="middle" fill="#1E3A8A" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13.5" letter-spacing="0.8">CV. CAKRA BIRAWA</text>
+          <text x="90" y="142" text-anchor="middle" fill="#1E3A8A" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2">MALANG - JATIM</text>
+        </svg>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. FORMATTING & HELPER UTILITIES
+    // -----------------------------------------------------------------------
+    function formatRupiah(num) {
+      const n = Math.round(Number(num) || 0);
+      return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDisplayDateForVerify(ddmmyyyy) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const parts = (ddmmyyyy || '').split('-');
+      if (parts.length === 3) {
+        const day = parts[0];
+        const mIdx = parseInt(parts[1], 10) - 1;
+        const year = parts[2];
+        if (months[mIdx]) {
+          return `${day} ${months[mIdx]} ${year}`;
+        }
+      }
+      return ddmmyyyy || '-';
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. BRAND ASSETS (LOGO, SIGNATURE, STAMP) MANAGEMENT
+    // -----------------------------------------------------------------------
+    function loadBrandAssets() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ASSETS));
+        if (saved) {
+          brandAssets = { ...brandAssets, ...saved };
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      applyBrandAssetsToUI();
+    }
+
+    function saveBrandAssets() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(brandAssets));
+      } catch (e) {
+        showToast('Ukuran gambar terlalu besar untuk disimpan otomatis di browser.', 'error');
+      }
+    }
+
+    function handleAssetUpload(event, type) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        if (type === 'logo') {
+          brandAssets.customLogo = dataUrl;
+          showToast('Logo perusahaan berhasil diperbarui.');
+        } else if (type === 'sig') {
+          brandAssets.customSig = dataUrl;
+          brandAssets.showSig = true;
+          document.getElementById('inp-show-sig').checked = true;
+          showToast('Tanda tangan berhasil diunggah.');
+        } else if (type === 'stamp') {
+          brandAssets.customStamp = dataUrl;
+          brandAssets.showStamp = true;
+          document.getElementById('inp-show-stamp').checked = true;
+          showToast('Stempel perusahaan berhasil diunggah.');
+        }
+        saveBrandAssets();
+        applyBrandAssetsToUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogoToDefault() {
+      brandAssets.customLogo = '';
+      document.getElementById('inp-logo-upload').value = '';
+      saveBrandAssets();
+      applyBrandAssetsToUI();
+      showToast('Logo dikembalikan ke emblem bawaan.');
+    }
+
+    function clearSignatureImage() {
+      brandAssets.customSig = '';
+      document.getElementById('inp-sig-upload').value = '';
+      saveBrandAssets();
+      applyBrandAssetsToUI();
+      showToast('Gambar tanda tangan dihapus.');
+    }
+
+    function resetStampToDefault() {
+      brandAssets.customStamp = '';
+      document.getElementById('inp-stamp-upload').value = '';
+      saveBrandAssets();
+      applyBrandAssetsToUI();
+      showToast('Stempel dikembalikan ke stempel bawaan.');
+    }
+
+    function applyBrandAssetsToUI() {
+      // Logo slots
+      const navSlot = document.getElementById('navbar-logo-slot');
+      const invSlot = document.getElementById('inv-logo-container');
+      if (brandAssets.customLogo) {
+        navSlot.innerHTML = `<img src="${brandAssets.customLogo}" alt="Logo" class="w-full h-full object-contain rounded-full" />`;
+        invSlot.innerHTML = `<img src="${brandAssets.customLogo}" alt="Logo Perusahaan" class="w-full h-full object-contain" />`;
+      } else {
+        navSlot.innerHTML = getDefaultLogoSVG();
+        invSlot.innerHTML = getDefaultLogoSVG();
+      }
+
+      // Signature image
+      const sigImg = document.getElementById('out-sig-img');
+      if (brandAssets.customSig) {
+        sigImg.src = brandAssets.customSig;
+        sigImg.classList.remove('hidden');
+      } else {
+        sigImg.src = '';
+        sigImg.classList.add('hidden');
+      }
+
+      // Stamp content
+      const stampContent = document.getElementById('out-stamp-content');
+      if (brandAssets.customStamp) {
+        stampContent.innerHTML = `<img src="${brandAssets.customStamp}" alt="Stempel" class="w-full h-full object-contain" />`;
+      } else {
+        stampContent.innerHTML = getDefaultStampSVG();
+      }
+
+      // Sync slider & checkbox inputs with loaded state
+      document.getElementById('inp-show-sig').checked = brandAssets.showSig;
+      document.getElementById('inp-sig-scale').value = brandAssets.sigScale;
+      document.getElementById('inp-sig-x').value = brandAssets.sigX;
+      document.getElementById('inp-sig-y').value = brandAssets.sigY;
+
+      document.getElementById('inp-show-stamp').checked = brandAssets.showStamp;
+      document.getElementById('inp-stamp-scale').value = brandAssets.stampScale;
+      document.getElementById('inp-stamp-opacity').value = brandAssets.stampOpacity;
+      document.getElementById('inp-stamp-x').value = brandAssets.stampX;
+      document.getElementById('inp-stamp-y').value = brandAssets.stampY;
+      document.getElementById('inp-stamp-rot').value = brandAssets.stampRot;
+
+      updateSigAndStampStyles(false);
+    }
+
+    function updateSigAndStampStyles(persist = true) {
+      brandAssets.showSig = document.getElementById('inp-show-sig').checked;
+      brandAssets.sigScale = Number(document.getElementById('inp-sig-scale').value);
+      brandAssets.sigX = Number(document.getElementById('inp-sig-x').value);
+      brandAssets.sigY = Number(document.getElementById('inp-sig-y').value);
+
+      brandAssets.showStamp = document.getElementById('inp-show-stamp').checked;
+      brandAssets.stampScale = Number(document.getElementById('inp-stamp-scale').value);
+      brandAssets.stampOpacity = Number(document.getElementById('inp-stamp-opacity').value);
+      brandAssets.stampX = Number(document.getElementById('inp-stamp-x').value);
+      brandAssets.stampY = Number(document.getElementById('inp-stamp-y').value);
+      brandAssets.stampRot = Number(document.getElementById('inp-stamp-rot').value);
+
+      // Update labels
+      document.getElementById('lbl-sig-scale').textContent = brandAssets.sigScale;
+      document.getElementById('lbl-sig-x').textContent = brandAssets.sigX;
+      document.getElementById('lbl-sig-y').textContent = brandAssets.sigY;
+
+      document.getElementById('lbl-stamp-scale').textContent = brandAssets.stampScale;
+      document.getElementById('lbl-stamp-opacity').textContent = brandAssets.stampOpacity;
+      document.getElementById('lbl-stamp-x').textContent = brandAssets.stampX;
+      document.getElementById('lbl-stamp-y').textContent = brandAssets.stampY;
+      document.getElementById('lbl-stamp-rot').textContent = brandAssets.stampRot;
+
+      // Apply CSS transforms to A4 preview
+      const sigWrap = document.getElementById('out-sig-wrapper');
+      sigWrap.style.display = brandAssets.showSig ? 'flex' : 'none';
+      sigWrap.style.transform = `translate(${brandAssets.sigX}px, ${brandAssets.sigY}px) scale(${brandAssets.sigScale / 100})`;
+
+      const stampWrap = document.getElementById('out-stamp-wrapper');
+      stampWrap.style.display = brandAssets.showStamp ? 'flex' : 'none';
+      stampWrap.style.opacity = brandAssets.stampOpacity / 100;
+      stampWrap.style.transform = `translate(${brandAssets.stampX}px, ${brandAssets.stampY}px) rotate(${brandAssets.stampRot}deg) scale(${brandAssets.stampScale / 100})`;
+
+      if (persist) {
+        saveBrandAssets();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. DYNAMIC ITEMS EDITOR
+    // -----------------------------------------------------------------------
+    function renderItemsEditor() {
+      const container = document.getElementById('items-editor-list');
+      container.innerHTML = items.map((item, idx) => `
+        <div class="bg-obsidian-950 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-gold-400">Item #${idx + 1}</span>
+            ${items.length > 1 ? `
+              <button type="button" onclick="removeItemRow(${idx})" class="text-[11px] text-red-400 hover:underline flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus
+              </button>
+            ` : ''}
+          </div>
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-1">Deskripsi Paket / Armada (Bisa multi-baris)</label>
+            <textarea rows="3" oninput="updateItemField(${idx}, 'description', this.value)"
+              placeholder="Contoh: Private Trip Bromo&#10;Tanggal: 23 Desember 2026&#10;Peserta: 4 Orang"
+              class="w-full bg-obsidian-800 border border-zinc-700/80 focus:border-gold-500 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none transition">${escapeHtml(item.description)}</textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Qty / Unit / Pax</label>
+              <input type="number" min="1" value="${item.qty}" oninput="updateItemField(${idx}, 'qty', this.value)"
+                class="w-full bg-obsidian-800 border border-zinc-700/80 focus:border-gold-500 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Harga Satuan (Rp)</label>
+              <input type="number" min="0" step="1000" value="${item.price}" oninput="updateItemField(${idx}, 'price', this.value)"
+                class="w-full bg-obsidian-800 border border-zinc-700/80 focus:border-gold-500 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addItemRow() {
+      items.push({
+        id: Date.now(),
+        description: 'Layanan Tambahan / Sewa Unit\nTanggal: ',
+        qty: 1,
+        price: 0
+      });
+      renderItemsEditor();
+      syncInvoice();
+    }
+
+    function removeItemRow(index) {
+      if (items.length <= 1) return;
+      items.splice(index, 1);
+      renderItemsEditor();
+      syncInvoice();
+    }
+
+    function updateItemField(index, field, val) {
+      if (!items[index]) return;
+      if (field === 'qty') {
+        items[index].qty = Math.max(0, Number(val) || 0);
+      } else if (field === 'price') {
+        items[index].price = Math.max(0, Number(val) || 0);
+      } else {
+        items[index][field] = val;
+      }
+      syncInvoice();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. STATUS PRESET & QUICK DP HELPERS
+    // -----------------------------------------------------------------------
+    function handleStatusPresetChange() {
+      const preset = document.getElementById('inp-status-preset').value;
+      const textInp = document.getElementById('inp-status-text');
+      if (preset !== 'CUSTOM') {
+        textInp.value = preset;
+        if (preset === 'LUNAS / PAID') {
+          document.getElementById('inp-show-lunas-stamp').checked = true;
+        }
+      } else {
+        textInp.focus();
+      }
+      syncInvoice();
+    }
+
+    function setQuickDP(ratio) {
+      const data = gatherCurrentInvoiceData();
+      const dpAmount = Math.round(data.netto * ratio);
+      document.getElementById('inp-dp').value = dpAmount;
+      if (ratio === 1 && data.netto > 0) {
+        document.getElementById('inp-status-preset').value = 'LUNAS / PAID';
+        document.getElementById('inp-status-text').value = 'LUNAS / PAID';
+        document.getElementById('inp-show-lunas-stamp').checked = true;
+      } else if (ratio > 0 && ratio < 1) {
+        document.getElementById('inp-status-preset').value = 'INVOICE PELUNASAN';
+        document.getElementById('inp-status-text').value = 'INVOICE PELUNASAN';
+        document.getElementById('inp-show-lunas-stamp').checked = false;
+      }
+      syncInvoice();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. GATHER DATA & LIVE SYNC TO A4 PREVIEW + QR CODE
+    // -----------------------------------------------------------------------
+    function gatherCurrentInvoiceData() {
+      const subtotal = items.reduce((sum, it) => sum + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+      const extraFee = Math.max(0, Number(document.getElementById('inp-extra-fee').value) || 0);
+      const discount = Math.max(0, Number(document.getElementById('inp-discount').value) || 0);
+      const baseAfterDiscount = Math.max(0, subtotal + extraFee - discount);
+
+      const hasPpn = document.getElementById('inp-tax-ppn').checked;
+      const hasPph23 = document.getElementById('inp-tax-pph23').checked;
+      const ppnAmount = hasPpn ? Math.round(baseAfterDiscount * 0.11) : 0;
+      const pph23Amount = hasPph23 ? Math.round(baseAfterDiscount * 0.02) : 0;
+
+      const netto = Math.max(0, baseAfterDiscount - ppnAmount - pph23Amount);
+      const dp = Math.max(0, Number(document.getElementById('inp-dp').value) || 0);
+      const balance = Math.max(0, netto - dp);
+
+      return {
+        invNo: document.getElementById('inp-inv-no').value.trim() || '#CAKRA/2026/285',
+        invDate: document.getElementById('inp-inv-date').value.trim() || '11-12-2026',
+        statusText: document.getElementById('inp-status-text').value.trim() || 'INVOICE PELUNASAN',
+        showLunasStamp: document.getElementById('inp-show-lunas-stamp').checked,
+        clientName: document.getElementById('inp-client-name').value.trim() || 'Pelanggan',
+        clientDest: document.getElementById('inp-client-dest').value.trim() || 'Indonesia',
+        clientWa: document.getElementById('inp-client-wa').value.trim(),
+        items: JSON.parse(JSON.stringify(items)),
+        subtotal,
+        extraFee,
+        extraLabel: document.getElementById('inp-extra-label').value.trim() || 'Biaya Tambahan',
+        discount,
+        hasPpn,
+        hasPph23,
+        ppnAmount,
+        pph23Amount,
+        netto,
+        dp,
+        balance,
+        notes: document.getElementById('inp-notes').value,
+        banks: document.getElementById('inp-banks').value,
+        compName: document.getElementById('inp-comp-name').value.trim(),
+        compAddress: document.getElementById('inp-comp-address').value.trim(),
+        compPhone: document.getElementById('inp-comp-phone').value.trim(),
+        compEmail: document.getElementById('inp-comp-email').value.trim(),
+        signatory: document.getElementById('inp-signatory').value.trim() || 'Dodik Sulistiono'
+      };
+    }
+
+    function syncInvoice() {
+      const data = gatherCurrentInvoiceData();
+
+      // 1. Header & Metadata
+      document.getElementById('out-comp-name').textContent = data.compName;
+      document.getElementById('out-comp-address').textContent = data.compAddress;
+      document.getElementById('out-comp-phone').textContent = data.compPhone;
+      document.getElementById('out-comp-email').textContent = data.compEmail;
+      document.getElementById('out-status-pill').textContent = data.statusText;
+      document.getElementById('out-inv-no').textContent = data.invNo;
+      document.getElementById('out-inv-date').textContent = data.invDate;
+
+      // 2. Client Info
+      document.getElementById('out-client-name').textContent = data.clientName;
+      document.getElementById('out-client-dest').textContent = data.clientDest;
+
+      // 3. Items Table
+      const tbody = document.getElementById('out-items-tbody');
+      tbody.innerHTML = data.items.map((it, idx) => {
+        const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        const lines = (it.description || '').split('\n');
+        const mainTitle = escapeHtml(lines[0] || '-');
+        const subLines = lines.slice(1).map(l => `<div class="text-[11px] text-zinc-600 font-normal mt-0.5">${escapeHtml(l)}</div>`).join('');
+
+        return `
+          <tr class="align-top">
+            <td class="py-3 px-3 text-center font-semibold text-zinc-500">${idx + 1}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-zinc-950 text-xs">${mainTitle}</div>
+              ${subLines}
+            </td>
+            <td class="py-3 px-3 text-center font-semibold text-zinc-800">${it.qty}</td>
+            <td class="py-3 px-3 text-right font-medium text-zinc-800 whitespace-nowrap">${formatRupiah(it.price)}</td>
+            <td class="py-3 px-3 text-right font-bold text-zinc-950 whitespace-nowrap">${formatRupiah(lineTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 4. Financial Totals
+      document.getElementById('out-subtotal').textContent = formatRupiah(data.subtotal);
+
+      const rowExtra = document.getElementById('row-out-extra');
+      if (data.extraFee > 0) {
+        rowExtra.classList.remove('hidden');
+        document.getElementById('out-extra-label').textContent = data.extraLabel;
+        document.getElementById('out-extra-amount').textContent = formatRupiah(data.extraFee);
+      } else {
+        rowExtra.classList.add('hidden');
+      }
+
+      const rowDiscount = document.getElementById('row-out-discount');
+      if (data.discount > 0) {
+        rowDiscount.classList.remove('hidden');
+        document.getElementById('out-discount-amount').textContent = `- ${formatRupiah(data.discount)}`;
+      } else {
+        rowDiscount.classList.add('hidden');
+      }
+
+      // Tax deductions (PPN 11% & PPh 23 2%)
+      const baseTaxable = Math.max(0, data.subtotal + data.extraFee - data.discount);
+      document.getElementById('lbl-tax-ppn-preview').textContent = `- ${formatRupiah(Math.round(baseTaxable * 0.11))}`;
+      document.getElementById('lbl-tax-pph23-preview').textContent = `- ${formatRupiah(Math.round(baseTaxable * 0.02))}`;
+
+      const rowPpn = document.getElementById('row-out-ppn');
+      if (data.hasPpn && data.ppnAmount > 0) {
+        rowPpn.classList.remove('hidden');
+        document.getElementById('out-ppn-amount').textContent = `- ${formatRupiah(data.ppnAmount)}`;
+      } else {
+        rowPpn.classList.add('hidden');
+      }
+
+      const rowPph23 = document.getElementById('row-out-pph23');
+      if (data.hasPph23 && data.pph23Amount > 0) {
+        rowPph23.classList.remove('hidden');
+        document.getElementById('out-pph23-amount').textContent = `- ${formatRupiah(data.pph23Amount)}`;
+      } else {
+        rowPph23.classList.add('hidden');
+      }
+
+      document.getElementById('out-netto').textContent = formatRupiah(data.netto);
+      document.getElementById('out-dp').textContent = data.dp > 0 ? `- ${formatRupiah(data.dp)}` : 'Rp 0';
+      document.getElementById('out-balance').textContent = formatRupiah(data.balance);
+
+      // Lunas Stamp
+      const lunasStamp = document.getElementById('out-lunas-stamp');
+      if (data.showLunasStamp) {
+        lunasStamp.classList.remove('hidden');
+      } else {
+        lunasStamp.classList.add('hidden');
+      }
+
+      // 5. Payment Instructions & Notes
+      const bankLines = (data.banks || '').split('\n').filter(l => l.trim() !== '');
+      document.getElementById('out-banks-list').innerHTML = bankLines.map(line => {
+        const parts = line.split(':');
+        if (parts.length >= 2) {
+          const label = escapeHtml(parts[0].trim());
+          const val = escapeHtml(parts.slice(1).join(':').trim());
+          return `<div class="flex"><span class="w-24 shrink-0 font-bold text-zinc-900">${label}</span><span>: ${val}</span></div>`;
+        }
+        return `<div class="font-bold text-zinc-950 pt-1">${escapeHtml(line)}</div>`;
+      }).join('');
+
+      const noteLines = (data.notes || '').split('\n').filter(l => l.trim() !== '');
+      document.getElementById('out-notes-list').innerHTML = noteLines.map(n => `<li>${escapeHtml(n)}</li>`).join('');
+
+      document.getElementById('out-signatory').textContent = data.signatory;
+
+      // 6. Generate QR Code pointing to THIS standalone verification web URL
+      const verifyUrl = buildVerificationUrl(data);
+      renderQRCode(verifyUrl);
+
+      // 7. Keep Verification Preview View synced
+      populateVerificationView(data);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. QR CODE GENERATION & VERIFICATION URL ENCODING
+    // -----------------------------------------------------------------------
+    function getVerifyBaseUrl() {
+      const customInp = document.getElementById('inp-verify-base-url');
+      const customVal = customInp ? customInp.value.trim().replace(/\/+$/, '') : '';
+      if (customVal && /^https?:\/\//i.test(customVal)) {
+        return customVal;
+      }
+      // Auto-detect current hosted URL when deployed to Netlify, Vercel, GitHub Pages, or cPanel
+      if (window.location.protocol.startsWith('http')) {
+        return (window.location.origin + window.location.pathname).replace(/\/+$/, '');
+      }
+      return 'https://cakra-invoice.netlify.app';
+    }
+
+    function buildVerificationUrl(data) {
+      const baseUrl = getVerifyBaseUrl();
+      const params = new URLSearchParams();
+      params.set('n', (data.invNo || '').replace(/^#/, ''));
+      params.set('d', data.invDate || '');
+      params.set('c', data.clientName || '');
+      params.set('t', data.clientDest || '');
+      params.set('m', String(data.netto || 0));
+      params.set('p', String(data.dp || 0));
+      params.set('s', data.statusText || 'INVOICE PELUNASAN');
+      return `${baseUrl}/?${params.toString()}`;
+    }
+
+    function decodeShortQueryParams(urlParams) {
+      const netto = Number(urlParams.get('m')) || 0;
+      const dp = Number(urlParams.get('p')) || 0;
+      return {
+        invNo: urlParams.get('n') || 'CAKRA/2026/285',
+        invDate: urlParams.get('d') || '11-12-2026',
+        clientName: urlParams.get('c') || 'Pelanggan',
+        clientDest: urlParams.get('t') || 'Indonesia',
+        netto: netto,
+        dp: dp,
+        balance: Math.max(0, netto - dp),
+        statusText: urlParams.get('s') || 'INVOICE PELUNASAN'
+      };
+    }
+    let lastGeneratedQrSvg = '';
+    let lastGeneratedQrText = '';
+
+    function generateCrispQrSvg(text) {
+      // Strictly clean ASCII so byte length and QR encoding are 100% standard
+      const cleanText = String(text || 'INVOICE VALID')
+        .replace(/[^\x20-\x7E\n]/g, '')
+        .slice(0, 350);
+
+      // TypeNumber 0 = auto-select optimal QR version; 'L' = least dense, easiest for phone cameras to focus on
+      const qr = qrcode(0, 'L');
+      qr.addData(cleanText, 'Byte');
+      qr.make();
+
+      const count = qr.getModuleCount();
+      const quietZone = 3; // White margin modules around QR for reliable camera edge detection
+      const totalModules = count + quietZone * 2;
+
+      let rects = `<rect width="${totalModules}" height="${totalModules}" fill="#FFFFFF"/>`;
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            rects += `<rect x="${c + quietZone}" y="${r + quietZone}" width="1" height="1" fill="#000000"/>`;
+          }
+        }
+      }
+
+      return `<svg viewBox="0 0 ${totalModules} ${totalModules}" width="100%" height="100%" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    function renderQRCode(qrContentText) {
+      const qrContainer = document.getElementById('invoice-qrcode');
+      if (!qrContainer) return;
+
+      lastGeneratedQrText = qrContentText;
+
+      if (typeof qrcode !== 'undefined') {
+        try {
+          lastGeneratedQrSvg = generateCrispQrSvg(qrContentText);
+          qrContainer.innerHTML = lastGeneratedQrSvg;
+        } catch (err) {
+          console.error('QR Code generation error:', err);
+        }
+      }
+    }
+
+    function openQrZoomModal() {
+      const modal = document.getElementById('qr-zoom-modal');
+      const target = document.getElementById('qr-zoom-target');
+      const textBox = document.getElementById('qr-zoom-preview-text');
+      if (!modal || !target) return;
+
+      target.innerHTML = lastGeneratedQrSvg;
+      textBox.textContent = lastGeneratedQrText;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeQrZoomModal() {
+      const modal = document.getElementById('qr-zoom-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function populateVerificationView(data) {
+      document.getElementById('ver-inv-no').textContent = (data.invNo || '').replace(/^#/, '');
+      document.getElementById('ver-inv-date').textContent = formatDisplayDateForVerify(data.invDate);
+      document.getElementById('ver-client-name').textContent = data.clientName;
+      document.getElementById('ver-client-dest').textContent = data.clientDest;
+      document.getElementById('ver-netto').textContent = formatRupiah(data.netto);
+      document.getElementById('ver-dp').textContent = data.dp > 0 ? `- ${formatRupiah(data.dp)}` : 'Rp 0';
+      document.getElementById('ver-balance').textContent = formatRupiah(data.balance);
+      document.getElementById('ver-status-badge').textContent = data.statusText;
+
+      const domainPill = document.getElementById('ver-domain-pill');
+      if (domainPill) {
+        domainPill.textContent = getVerifyBaseUrl().replace(/^https?:\/\//i, '');
+      }
+    }
+
+    function enterPublicVerificationMode() {
+      // Hide admin navbar and banner so scanned QR looks like a clean standalone verification screen
+      document.getElementById('app-navbar').classList.add('hidden');
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('verify-admin-banner').classList.add('hidden');
+      document.getElementById('verification-view').classList.remove('hidden');
+    }
+
+    function switchAppMode(mode) {
+      const adminView = document.getElementById('admin-view');
+      const verifyView = document.getElementById('verification-view');
+      const verifyBanner = document.getElementById('verify-admin-banner');
+      const btnEditor = document.getElementById('btn-mode-editor');
+      const btnVerify = document.getElementById('btn-mode-verify');
+
+      if (mode === 'verify') {
+        const data = gatherCurrentInvoiceData();
+        populateVerificationView(data);
+        adminView.classList.add('hidden');
+        verifyView.classList.remove('hidden');
+        if (verifyBanner) verifyBanner.classList.remove('hidden');
+
+        btnVerify.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-gold-500 text-black shadow';
+        btnEditor.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-zinc-300 hover:text-white';
+      } else {
+        verifyView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+
+        btnEditor.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-gold-500 text-black shadow';
+        btnVerify.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-zinc-300 hover:text-white';
+      }
+      lucide.createIcons();
+    }
+
+    function switchMobilePane(pane) {
+      const formPane = document.getElementById('editor-pane-wrapper');
+      const prevPane = document.getElementById('preview-pane-wrapper');
+      const tabForm = document.getElementById('mob-tab-form');
+      const tabPrev = document.getElementById('mob-tab-preview');
+
+      if (pane === 'preview') {
+        formPane.classList.add('hidden', 'lg:block');
+        prevPane.classList.remove('hidden');
+        tabPrev.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-gold-500 text-black transition';
+        tabForm.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-300 transition';
+      } else {
+        prevPane.classList.add('hidden', 'lg:flex');
+        formPane.classList.remove('hidden');
+        tabForm.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-gold-500 text-black transition';
+        tabPrev.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-300 transition';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. SAVED HISTORY MANAGEMENT (LOCALSTORAGE)
+    // -----------------------------------------------------------------------
+    function getSavedHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function updateHistoryBadge() {
+      const count = getSavedHistory().length;
+      document.getElementById('history-count').textContent = count;
+    }
+
+    function saveCurrentInvoice() {
+      const data = gatherCurrentInvoiceData();
+      data.savedAt = new Date().toISOString();
+
+      const history = getSavedHistory();
+      const existingIdx = history.findIndex(h => h.invNo === data.invNo);
+
+      if (existingIdx >= 0) {
+        history[existingIdx] = data;
+        showToast(`Invoice ${data.invNo} berhasil diperbarui!`);
+      } else {
+        history.unshift(data);
+        showToast(`Invoice ${data.invNo} tersimpan ke riwayat!`);
+      }
+
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      updateHistoryBadge();
+    }
+
+    function toggleHistoryModal(show) {
+      const modal = document.getElementById('history-modal');
+      if (show) {
+        renderHistoryList();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list-container');
+      const query = (document.getElementById('history-search').value || '').toLowerCase();
+      const history = getSavedHistory().filter(item =>
+        (item.invNo || '').toLowerCase().includes(query) ||
+        (item.clientName || '').toLowerCase().includes(query) ||
+        (item.clientDest || '').toLowerCase().includes(query)
+      );
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-zinc-500 text-xs">
+            Belum ada data invoice tersimpan. Klik tombol <strong>Simpan</strong> di atas untuk menyimpan invoice saat ini.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = history.map((inv, idx) => `
+        <div class="bg-obsidian-950 border border-zinc-800 hover:border-gold-500/50 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-xs text-gold-400">${escapeHtml(inv.invNo)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 font-semibold">${escapeHtml(inv.statusText)}</span>
+            </div>
+            <div class="font-bold text-sm text-white mt-1">${escapeHtml(inv.clientName)} <span class="text-zinc-500 font-normal text-xs">(${escapeHtml(inv.clientDest)})</span></div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">
+              Tgl: ${escapeHtml(inv.invDate)} • Total: <strong class="text-zinc-200">${formatRupiah(inv.netto)}</strong> • Sisa: <strong class="text-gold-400">${formatRupiah(inv.balance)}</strong>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="loadInvoiceFromHistory(${idx})"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-black hover:bg-gold-400 transition">
+              Buka
+            </button>
+            <button type="button" onclick="duplicateInvoiceFromHistory(${idx})"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-200 hover:bg-zinc-700 transition" title="Duplikat dengan nomor baru">
+              Duplikat
+            </button>
+            <button type="button" onclick="deleteInvoiceFromHistory(${idx})"
+              class="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function loadInvoiceFromHistory(index) {
+      const history = getSavedHistory();
+      const inv = history[index];
+      if (!inv) return;
+
+      document.getElementById('inp-inv-no').value = inv.invNo;
+      document.getElementById('inp-inv-date').value = inv.invDate;
+      document.getElementById('inp-status-text').value = inv.statusText;
+      document.getElementById('inp-show-lunas-stamp').checked = !!inv.showLunasStamp;
+      document.getElementById('inp-client-name').value = inv.clientName;
+      document.getElementById('inp-client-dest').value = inv.clientDest;
+      document.getElementById('inp-client-wa').value = inv.clientWa || '';
+      document.getElementById('inp-extra-fee').value = inv.extraFee || 0;
+      document.getElementById('inp-extra-label').value = inv.extraLabel || 'Biaya Tambahan';
+      document.getElementById('inp-discount').value = inv.discount || 0;
+      document.getElementById('inp-tax-ppn').checked = !!inv.hasPpn;
+      document.getElementById('inp-tax-pph23').checked = !!inv.hasPph23;
+      document.getElementById('inp-dp').value = inv.dp || 0;
+      document.getElementById('inp-notes').value = inv.notes || '';
+      document.getElementById('inp-banks').value = inv.banks || '';
+
+      items = inv.items && inv.items.length ? inv.items : [{ id: 1, description: '', qty: 1, price: 0 }];
+      renderItemsEditor();
+      syncInvoice();
+      toggleHistoryModal(false);
+      switchAppMode('editor');
+      showToast(`Invoice ${inv.invNo} berhasil dimuat.`);
+    }
+
+    function duplicateInvoiceFromHistory(index) {
+      loadInvoiceFromHistory(index);
+      const history = getSavedHistory();
+      const nums = history.map(h => {
+        const m = (h.invNo || '').match(/(\d+)$/);
+        return m ? parseInt(m[1], 10) : 0;
+      });
+      const nextNum = (nums.length ? Math.max(...nums) : 284) + 1;
+      const yyyy = new Date().getFullYear();
+      document.getElementById('inp-inv-no').value = `#CAKRA/${yyyy}/${nextNum}`;
+      syncInvoice();
+      showToast(`Invoice diduplikat dengan nomor #CAKRA/${yyyy}/${nextNum}`);
+    }
+
+    function deleteInvoiceFromHistory(index) {
+      const history = getSavedHistory();
+      const removed = history.splice(index, 1);
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      updateHistoryBadge();
+      renderHistoryList();
+      if (removed.length) {
+        showToast(`Invoice ${removed[0].invNo} dihapus dari riwayat.`);
+      }
+    }
+
+    function createNewInvoice() {
+      initializeDefaultForm();
+      document.getElementById('inp-client-name').value = '';
+      document.getElementById('inp-client-dest').value = '';
+      document.getElementById('inp-client-wa').value = '';
+      document.getElementById('inp-extra-fee').value = 0;
+      document.getElementById('inp-discount').value = 0;
+      document.getElementById('inp-tax-ppn').checked = false;
+      document.getElementById('inp-tax-pph23').checked = false;
+      document.getElementById('inp-dp').value = 0;
+      document.getElementById('inp-status-preset').value = 'INVOICE DP';
+      document.getElementById('inp-status-text').value = 'INVOICE DP';
+      document.getElementById('inp-show-lunas-stamp').checked = false;
+
+      items = [{
+        id: 1,
+        description: '',
+        qty: 1,
+        price: 0
+      }];
+      renderItemsEditor();
+      syncInvoice();
+      showToast('Formulir invoice baru siap diisi.');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. EXPORT PDF / PRINT, COPY QR LINK & WHATSAPP SHARE
+    // -----------------------------------------------------------------------
+    function buildSafePdfFilename(data) {
+      const cleanInv = (data.invNo || 'INV')
+        .replace(/^#/, '')
+        .replace(/[\/\\:*?"<>|]+/g, '-')
+        .replace(/\s+/g, '_');
+      const cleanClient = (data.clientName || 'Klien')
+        .replace(/[\/\\:*?"<>|]+/g, '')
+        .trim()
+        .replace(/\s+/g, '_');
+      return `Invoice_${cleanInv}_${cleanClient}`;
+    }
+
+    function triggerPrintPDF() {
+      if (!document.getElementById('verification-view').classList.contains('hidden')) {
+        switchAppMode('editor');
+      }
+      const data = gatherCurrentInvoiceData();
+      const originalTitle = document.title;
+      // Browser uses document.title as the default filename when saving as PDF
+      document.title = buildSafePdfFilename(data);
+
+      const restoreTitle = () => {
+        document.title = originalTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    function copyVerificationLink() {
+      const data = gatherCurrentInvoiceData();
+      const verifyUrl = buildVerificationUrl(data);
+      const tempArea = document.createElement('textarea');
+      tempArea.value = verifyUrl;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('Link Verifikasi QR berhasil disalin ke clipboard!');
+    }
+
+    function sendWhatsAppSummary() {
+      const data = gatherCurrentInvoiceData();
+      let phone = (data.clientWa || '').replace(/\D/g, '');
+      if (phone.startsWith('0')) {
+        phone = '62' + phone.slice(1);
+      }
+
+      const itemSummary = data.items
+        .map((it, i) => `${i + 1}. ${it.description.split('\n')[0]} (${it.qty}x) = ${formatRupiah(it.qty * it.price)}`)
+        .join('\n');
+
+      const message =
+        `*INVOICE RESMI — CV. CAKRA BIRAWA TOUR & TRANSPORT*\n` +
+        `----------------------------------\n` +
+        `No. Invoice : *${data.invNo}*\n` +
+        `Tanggal : ${data.invDate}\n` +
+        `Klien : *${data.clientName}* (${data.clientDest})\n` +
+        `Status : *${data.statusText}*\n\n` +
+        `*Rincian Layanan:*\n${itemSummary}\n\n` +
+        `Total Netto : *${formatRupiah(data.netto)}*\n` +
+        `Sudah Dibayar (DP) : ${formatRupiah(data.dp)}\n` +
+        `*Sisa Pelunasan : ${formatRupiah(data.balance)}*\n\n` +
+        `Dokumen invoice ini sah dan terdaftar resmi pada CV. Cakra Birawa Tour & Transport.\n` +
+        `Terima kasih telah mempercayakan perjalanan Anda bersama kami.`;
+
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+        : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+      window.open(waUrl, '_blank');
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. TOAST NOTIFICATION SYSTEM
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const isError = type === 'error';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border transition-all duration-300 flex items-center gap-2 ${
+        isError
+          ? 'bg-red-950/95 text-red-200 border-red-700'
+          : 'bg-zinc-900/95 text-gold-300 border-gold-500/50'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    function initializeDefaultForm() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+
+      const history = getSavedHistory();
+      const nums = history.map(h => {
+        const m = (h.invNo || '').match(/(\d+)$/);
+        return m ? parseInt(m[1], 10) : 0;
+      });
+      const nextNum = (nums.length ? Math.max(...nums) : 284) + 1;
+
+      document.getElementById('inp-inv-no').value = `#CAKRA/${yyyy}/${nextNum}`;
+      document.getElementById('inp-inv-date').value = `${dd}-${mm}-${yyyy}`;
+      document.getElementById('inp-client-name').value = '';
+      document.getElementById('inp-client-dest').value = '';
+      document.getElementById('inp-dp').value = 0;
+    }
+
+    window.onload = function () {
+      lucide.createIcons();
+      loadBrandAssets();
+      updateHistoryBadge();
+
+      // Auto-populate verification base URL if currently hosted on http/https
+      const baseUrlInp = document.getElementById('inp-verify-base-url');
+      if (baseUrlInp && window.location.protocol.startsWith('http')) {
+        baseUrlInp.value = (window.location.origin + window.location.pathname).replace(/\/+$/, '');
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const shortInvNo = urlParams.get('n');
+
+      if (shortInvNo) {
+        const decodedShort = decodeShortQueryParams(urlParams);
+        populateVerificationView(decodedShort);
+        enterPublicVerificationMode();
+        return;
+      }
+
+      initializeDefaultForm();
+      renderItemsEditor();
+      syncInvoice();
+    };
+  </script>
+</body>
+</html>
